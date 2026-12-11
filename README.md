@@ -1,4 +1,5 @@
 # api-test-demo
+![API Test](https://github.com/Lingl2633/api-test-demo/actions/workflows/api-test.yml/badge.svg)
 
 基于 pytest + requests 的接口自动化测试框架，覆盖文章 CRUD 与登录鉴权两类场景，共 18 条用例。框架按 `utils → api → data → testcases` 四层组织，并自带一个 Flask mock 服务用于验证真实的 token 鉴权链路。
 
