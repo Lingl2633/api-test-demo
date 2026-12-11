@@ -1,0 +1,61 @@
+name: API Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    # UTC 18:00 = 北京时间次日 02:00，每天自动回归一次
+    - cron: "0 18 * * *"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: 安装依赖
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: 启动 mock 服务
+        run: |
+          mkdir -p reports
+          nohup python mock_server/app.py > mock.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -s -o /dev/null http://127.0.0.1:5000/profile; then
+              echo "mock server is up"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "mock server failed to start"
+          cat mock.log
+          exit 1
+
+      - name: 执行接口测试
+        run: python -m pytest
+
+      - name: 上传测试报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: html-report
+          path: reports/
+          retention-days: 7
+
+      - name: 失败时输出服务日志
+        if: failure()
+        run: cat mock.log
