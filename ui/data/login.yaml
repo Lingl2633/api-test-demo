@@ -1,0 +1,9 @@
+login_success:
+  username: standard_user
+  password: secret_sauce
+
+login_fail:
+  username: locked_out_user
+  password: secret_sauce
+
+error_msg: 'Epic sadface: Sorry, this user has been locked out.'

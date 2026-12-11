@@ -8,6 +8,7 @@ venv/
 .pytest_cache/
 reports/
 allure-results/
+test-results/
 
 # IDE
 .idea/
