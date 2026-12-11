@@ -1,0 +1,13 @@
+post_ids: [1, 2, 3]
+not_found_id: 9999
+
+create_payload:
+  title: "x"
+  body: "y"
+  userId: 1
+
+update_payload:
+  title: "title11111"
+  body: "babybaby"
+  userId: 123
+
