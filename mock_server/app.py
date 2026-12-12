@@ -96,6 +96,26 @@ def logout():
 
     return jsonify({"msg": "ok"}), 200
 
+@app.get("/shop")
+def shop():
+    return """
+    <html><body>
+      <h1>商品列表</h1>
+      <div id="list"></div>
+      <div id="error" style="display:none;color:red">加载失败，请稍后重试</div>
+      <script>
+        fetch('/api/products')
+          .then(r => { if (!r.ok) throw new Error('fail'); return r.json(); })
+          .then(d => { document.getElementById('list').innerText = d.map(p => p.name).join(','); })
+          .catch(() => { document.getElementById('error').style.display = 'block'; });
+      </script>
+    </body></html>
+    """
+
+@app.get("/api/products")
+def products():
+    return jsonify([{"name": "苹果"}, {"name": "香蕉"}])
+
 
 # 只有"直接运行这个文件"时才启动服务
 # 如果这个文件被别的文件 import，下面的代码不会执行

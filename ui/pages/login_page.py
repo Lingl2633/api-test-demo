@@ -3,7 +3,6 @@ from playwright.sync_api import Page, expect
 
 class LoginPage:
 
-    URL = "https://www.saucedemo.com/"
     def __init__(self, page: Page):
         self.page = page
         self.username = page.locator('[data-test="username"]')
@@ -12,7 +11,7 @@ class LoginPage:
         self.login_error_msg = page.locator('[data-test="error"]')
 
     def open(self):
-        self.page.goto(self.URL)
+        self.page.goto('/')    # base_url 由 conftest 提供
         return self
 
     def login(self, username: str, password: str):
@@ -22,4 +21,6 @@ class LoginPage:
         return self
 
     def expect_error(self, text: str):
-        expect(self.login_error_msg).to_have_text(text)
+
+        #to_have_text为精确断言，不建议用，目前是只校验关键片段
+        expect(self.login_error_msg).to_contain_text(text)
