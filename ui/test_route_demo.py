@@ -18,7 +18,9 @@ def test_image_blocked_page_still_works(logged_in_page):
 
     #中断所有.jpg请求
     page.route("**/*.jpg", abort_num)
+    page.on("request", lambda req: print(req.resource_type, req.url) if req.resource_type == "image" else None)
     page.goto("/inventory.html")
+    page.wait_for_load_state("networkidle")  # ← 等网络安静下来
 
     #abort_url为空的话就是假，例如1==2 那么断言失败，后面不再执行，断言失败后换.png等后缀；反之断言成功
     assert abort_url, "没有拦截到任何 jpg，说明匹配规则写错了"
