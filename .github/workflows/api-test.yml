@@ -83,6 +83,21 @@ jobs:
       - name: 安装浏览器
         run: playwright install --with-deps chromium
 
+      # ui/test_shop.py 依赖本地 mock 服务，必须先启动
+      - name: 启动 mock 服务
+        run: |
+          nohup python mock_server/app.py > mock.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -s -o /dev/null http://127.0.0.1:5000/shop; then
+              echo "mock server is up"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "mock server failed to start"
+          cat mock.log
+          exit 1
+
       - name: 执行 UI 测试
         run: python -m pytest ui
 
@@ -93,3 +108,7 @@ jobs:
           name: ui-test-results
           path: test-results/
           retention-days: 7
+
+      - name: 失败时输出服务日志
+        if: failure()
+        run: cat mock.log
